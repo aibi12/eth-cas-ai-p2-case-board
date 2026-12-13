@@ -179,15 +179,16 @@ function postBox() {
     + '<div class="two">' + f('pr', 'You are ...', 'a multi-planetary engineer', 60) + f('pg', '... and you want to ...', 'bring new satellites safely to orbit', 100) + '</div>'
     + '<div class="two">' + f('ps', 'The transformer reads ...', 'the last days of sun activity, in time order', 120) + f('pp', 'It predicts ...', 'launch tonight, or wait', 80) + '</div>'
     + f('pw', 'Why order and context matter', 'one old solar storm can change the answer', 140)
+    + f('pm', 'Why it matters', 'safer launches open more worlds to explore', 120)
     + '<div class="note" id="preview">Preview: fill in the fields above.</div>'
     + '<div class="line"><label class="check" style="flex:1"><input type="checkbox" id="pa"><span>Post without my name. Nobody sees that the idea is from you. You are not a member of it, but you can join it later like everyone else.</span></label><button class="btn" type="submit">Post</button></div></form>';
 }
 function composeIdea() {
   const v = id => ($(id) ? $(id).value : '').trim().replace(/[.\s]+$/, '');
   const r = v('pr').replace(/^you are\s+/i, ''), g = v('pg').replace(/^(and\s+)?you want to\s+/i, '');
-  const s = v('ps').replace(/^the transformer reads:?\s*/i, ''), p = v('pp').replace(/^it predicts:?\s*/i, ''), w = v('pw');
-  if (!r || !g || !s || !p || !w) return null;
-  return 'You are ' + r + ', and you want to ' + g + '.\nThe transformer reads: ' + s + '.\nIt predicts: ' + p + '.\nWhy order and context matter: ' + w + '.';
+  const s = v('ps').replace(/^the transformer reads:?\s*/i, ''), p = v('pp').replace(/^it predicts:?\s*/i, ''), w = v('pw'), m = v('pm');
+  if (!r || !g || !s || !p || !w || !m) return null;
+  return 'You are ' + r + ', and you want to ' + g + '.\nThe transformer reads: ' + s + '.\nIt predicts: ' + p + '.\nWhy order and context matter: ' + w + '.\nWhy it matters: ' + m + '.';
 }
 function caseCard(c) {
   const me = meIn(c), n = c.members.length;
