@@ -102,7 +102,7 @@ function render() {
   $('main').innerHTML = stage === 'email' ? vEmail() : stage === 'code' ? vCode() : stage === 'name' ? vName() : board();
 }
 function vEmail() {
-  return '<div class="panel login"><h1>Find your P2 team</h1><p class="sub">Post your case idea, or join the case of another person. Teams form around cases that people are interested in.</p>'
+  return '<div class="panel login"><h1>Find your project team</h1><p class="sub">Post your case idea, or join the case of another person. Teams form around cases that people are interested in.</p>'
     + '<form class="form" id="emailForm"><label for="em">Your ETH email</label><input id="em" type="email" autocomplete="email" placeholder="name@student.ethz.ch" value="' + esc(email) + '">'
     + '<button class="btn" type="submit">Send me a PIN</button></form>'
     + '<p class="hint" style="margin-top:14px">You get a PIN by email. Only ETH addresses can sign in. This is a class project by a classmate, not an official ETH or practai tool.</p></div>';
@@ -142,7 +142,7 @@ function hero() {
   if (team) {
     return '<div class="panel good"><span class="pill team">YOUR TEAM IS READY</span><h1 style="margin-top:8px">' + esc(team.title) + '</h1>'
       + '<div class="members" style="margin-top:10px">' + team.members.map(m => '<span class="chip">' + av(m.name) + esc(m.name) + '</span>').join('') + '</div>'
-      + '<p class="sub"><b style="color:#111">Next: register your team in practai</b> (one member creates the group project and adds the others).</p>'
+      + '<p class="sub"><b style="color:#111">Next: register your team in practai for P1 and P2</b> (one member creates each group project and adds the others).</p>'
       + '<p class="sub">A plan that works for busy people:</p><ol class="list"><li>Kick-off meeting: agree on the story, the decision and the features.</li><li>Each member builds an own version of the case.</li><li>Meeting in early January: each member shows the version and what they learned.</li><li>Merge the best parts into one version, then review it together.</li><li>Hand in by Sun 24 Jan 2027.</li></ol></div>';
   }
   const waiting = B.cases.find(c => c.status === 'confirming' && meIn(c) && meIn(c).yes);
@@ -157,7 +157,7 @@ function hero() {
   }
   const step = B.cases.some(c => c.status === 'open' && meIn(c) && c.members.length >= 2) ? 2 : 1;
   const st = (n, t, d) => '<div class="step ' + (n === step ? 'on' : (n < step ? 'done' : '')) + '"><span class="n">STEP ' + n + '</span><b>' + t + '</b>' + d + '</div>';
-  return '<div class="panel"><h1>Find your P2 team in 3 steps</h1><div class="steps3">'
+  return '<div class="panel"><h1>Find your project team in 3 steps</h1><div class="steps3">'
     + st(1, 'Post a case or join one', 'Post up to 3 own ideas, or click Join on a case below.')
     + st(2, 'Close the case', 'At 4 people, it closes itself. With 2 or 3, every member clicks "Close as a team".')
     + st(3, 'Everyone says yes', 'When all members agree, your team is ready.') + '</div></div>';
