@@ -43,7 +43,16 @@ h1{font-size:20px;font-weight:600;margin:0}h2{font-size:16px;font-weight:600;mar
 .fl{display:flex;flex-direction:column;gap:4px;flex:1;min-width:220px}.fl span{font-size:12px;font-weight:500;color:#333;display:flex;justify-content:space-between;gap:8px}
 .cnt{font-style:normal;font-family:var(--mono);font-size:10px;color:var(--muted-fg)}
 .two{display:flex;gap:8px;flex-wrap:wrap}
-#preview{white-space:pre-wrap;line-height:1.5}.check input{width:auto;margin-top:2px}
+#preview{white-space:pre-wrap;line-height:1.5}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:6px}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:10px;overflow:hidden}.seg button{border:0;background:#fff;padding:5px 14px;font-size:13px;color:var(--muted-fg)}.seg button.on{background:var(--accent);color:var(--primary);font-weight:500}
+.list{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:#fff}
+.row{border-bottom:1px solid var(--border)}.row:last-child{border-bottom:0}.row.mine{box-shadow:inset 3px 0 0 var(--primary)}.row.dim{opacity:.6}
+.rowhead{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer}.rowhead:hover{background:var(--muted)}
+.chev{color:var(--muted-fg);width:12px;flex-shrink:0}
+.rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.rt .hint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rmeta{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.rowbody{padding:0 16px 16px 40px}.rowbody .panel{border:0;padding:0;border-radius:0}.rowbody .case .top{display:none}.check input{width:auto;margin-top:2px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .case{display:flex;flex-direction:column;gap:10px}.case.mine{border-color:var(--primary)}.case.dim{opacity:.6}
 .case .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
@@ -75,6 +84,8 @@ const SUPABASE_KEY = 'sb_publishable_5n6dhC3RH23w3lzyhFJ8ZA_X4FP-SnG';
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 const ETH = /^[^@\s]+@([a-z0-9-]+\.)*ethz\.ch$/i;
 let B = null, stage = 'email', email = '', busy = false;
+let viewMode = (() => { try { return localStorage.getItem('cb_view') || 'list'; } catch (x) { return 'list'; } })();
+const openIds = new Set();
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -128,10 +139,28 @@ function board() {
   const rank = {confirming: 0, open: 1, team: 2};
   const order = l => l.slice().sort((a, b) => rank[a.status] - rank[b.status] || new Date(a.created_at) - new Date(b.created_at));
   const mine = order(all.filter(isMine)), rest = order(all.filter(c => !isMine(c)));
+  const list = l => viewMode === 'list' ? '<div class="list">' + l.map(caseRow).join('') + '</div>' : '<div class="grid">' + l.map(caseCard).join('') + '</div>';
+  const seg = (m, t) => '<button class="' + (viewMode === m ? 'on' : '') + '" data-act="mode" data-id="' + m + '">' + t + '</button>';
   return hero() + updates() + postBox()
-    + (mine.length ? '<div class="sech">Your cases</div><div class="grid">' + mine.map(caseCard).join('') + '</div>' : '')
-    + '<div class="sech">' + (mine.length ? 'Other cases' : 'All cases') + '</div><div class="grid">' + (rest.length ? rest.map(caseCard).join('') : '<span class="hint">No other cases yet. Be the first one!</span>') + '</div>'
+    + '<div class="toolbar"><span class="hint">' + all.length + (all.length === 1 ? ' case' : ' cases') + ' on the board. Click a case to see all details.</span><div class="seg">' + seg('list', 'List') + seg('cards', 'Cards') + '</div></div>'
+    + (mine.length ? '<div class="sech">Your cases</div>' + list(mine) : '')
+    + '<div class="sech">' + (mine.length ? 'Other cases' : 'All cases') + '</div>' + (rest.length ? list(rest) : '<span class="hint">No other cases yet. Be the first one!</span>')
     + rules();
+}
+function pillOf(c) {
+  const n = c.members.length;
+  if (c.status === 'open') return '<span class="pill open">OPEN · ' + n + '/4</span>';
+  if (c.status === 'confirming') return '<span class="pill wait">ASKING · ' + c.members.filter(m => m.yes).length + '/' + n + ' YES</span>';
+  return '<span class="pill team">TEAM</span>';
+}
+function caseRow(c) {
+  const me = meIn(c), open = openIds.has(c.id), first = c.idea.split('\n')[0];
+  let act = '';
+  if (c.status === 'open' && !me && !B.in_team) act = btn('join', c.id, 'Join');
+  else if (c.status === 'confirming' && me && !me.yes) act = '<span class="pill wait">YOUR ANSWER</span>';
+  else if (me) act = '<span class="hint">You are in</span>';
+  return '<div class="row' + (me ? ' mine' : '') + (c.status === 'team' && !me ? ' dim' : '') + '"><div class="rowhead" data-act="toggle" data-id="' + c.id + '"><span class="chev">' + (open ? '&#9662;' : '&#9656;') + '</span><span class="rt"><b>' + esc(c.title) + '</b><span class="hint">' + esc(first) + '</span></span><span class="rmeta">' + pillOf(c) + act + '</span></div>'
+    + (open ? '<div class="rowbody">' + caseCard(c) + '</div>' : '') + '</div>';
 }
 function hero() {
   const team = B.cases.find(c => c.status === 'team' && meIn(c));
@@ -217,7 +246,7 @@ function caseCard(c) {
     info = 'The question ends in ' + hoursLeft(c) + ' hours.';
   } else pill = '<span class="pill team">TEAM</span>';
   const by = c.author === null ? 'Idea posted without a name' : 'Idea by ' + (c.mine ? 'you' : esc(c.author)) + (c.mine && c.anonymous ? ' (others do not see your name)' : '');
-  return '<div class="panel case' + (me ? ' mine' : '') + (c.status === 'team' && !me ? ' dim' : '') + '"><div class="top"><h2>' + esc(c.title) + '</h2>' + pill + '</div><p class="idea">' + esc(c.idea) + '</p>'
+  return '<div class="panel case' + (me ? ' mine' : '') + (c.status === 'team' && !me ? ' dim' : '') + '"><div class="top"><h2>' + esc(c.title) + '</h2>' + pill + '</div><p class="idea">' + esc(c.idea).replace(/^(The transformer reads:|It predicts:|Why order and context matter:|Why it matters:)/gm, '<b>$1</b>') + '</p>'
     + '<div class="by">' + by + '</div><div class="members">' + chips + '</div>'
     + (c.note ? '<div class="note"><span class="time">' + esc(fmt(c.note_at)) + '</span>' + esc(c.note) + '</div>' : '')
     + (info ? '<div class="hint">' + info + '</div>' : '') + (acts ? '<div class="actions">' + acts + '</div>' : '') + '</div>';
@@ -240,6 +269,8 @@ function rules() {
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b || busy) return;
   const a = b.dataset.act, id = Number(b.dataset.id);
+  if (a === 'toggle') { openIds.has(id) ? openIds.delete(id) : openIds.add(id); render(); return; }
+  if (a === 'mode') { viewMode = b.dataset.id; try { localStorage.setItem('cb_view', viewMode); } catch (x) {} render(); return; }
   if (a === 'signout') { await sb.auth.signOut(); B = null; stage = 'email'; render(); return; }
   if (a === 'restart') { stage = 'email'; render(); return; }
   const map = { join: ['join_case', {p_case: id}], leave: ['leave_case', {p_case: id}], close: ['close_vote', {p_case: id}], undo: ['undo_vote', {p_case: id}],
