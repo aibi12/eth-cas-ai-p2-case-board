@@ -39,7 +39,11 @@ h1{font-size:20px;font-weight:600;margin:0}h2{font-size:16px;font-weight:600;mar
 .time{font-family:var(--mono);font-size:10px;color:var(--muted-fg);margin-right:6px}
 .postrow{display:flex;flex-direction:column;gap:8px}
 .line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.line input[type=text]{flex:1;min-width:220px}
-.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#333}.check input{width:auto;margin-top:2px}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#333}
+.fl{display:flex;flex-direction:column;gap:4px;flex:1;min-width:220px}.fl span{font-size:12px;font-weight:500;color:#333;display:flex;justify-content:space-between;gap:8px}
+.cnt{font-style:normal;font-family:var(--mono);font-size:10px;color:var(--muted-fg)}
+.two{display:flex;gap:8px;flex-wrap:wrap}
+#preview{white-space:pre-wrap;line-height:1.5}.check input{width:auto;margin-top:2px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .case{display:flex;flex-direction:column;gap:10px}.case.mine{border-color:var(--primary)}.case.dim{opacity:.6}
 .case .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
@@ -169,10 +173,21 @@ function updates() {
 }
 function postBox() {
   if (B.in_team || B.posted >= 3) return '';
-  return '<form class="panel postrow" id="postForm"><div class="line"><h2>Post a case</h2><span class="hint">' + B.posted + ' of 3 posted.</span></div>'
-    + '<div class="line"><input type="text" id="pt" maxlength="80" placeholder="Title, for example: Which illness comes next?"><button class="btn" type="submit">Post</button></div>'
-    + '<textarea id="pi" rows="2" maxlength="400" placeholder="Idea: which sequence does the transformer read, and what does it predict?"></textarea>'
-    + '<label class="check"><input type="checkbox" id="pa"><span>Post without my name. Nobody sees that the idea is from you. You are not a member of it, but you can join it later like everyone else.</span></label></form>';
+  const f = (id, label, ph, max) => '<label class="fl"><span>' + label + '<em class="cnt" id="c_' + id + '">0/' + max + '</em></span><input type="text" id="' + id + '" maxlength="' + max + '" placeholder="' + ph + '"></label>';
+  return '<form class="panel postrow" id="postForm"><div class="line"><h2>Post a case</h2><span class="hint">' + B.posted + ' of 3 posted. Fill in all fields, so that all cases look the same.</span></div>'
+    + f('pt', 'Title (short, a question works well)', 'For example: Launch tonight or wait?', 80)
+    + '<div class="two">' + f('pr', 'You are ...', 'a multi-planetary engineer', 60) + f('pg', '... and you want to ...', 'bring new satellites safely to orbit', 100) + '</div>'
+    + '<div class="two">' + f('ps', 'The transformer reads ...', 'the last days of sun activity, in time order', 120) + f('pp', 'It predicts ...', 'launch tonight, or wait', 80) + '</div>'
+    + f('pw', 'Why order and context matter', 'one old solar storm can change the answer', 140)
+    + '<div class="note" id="preview">Preview: fill in the fields above.</div>'
+    + '<div class="line"><label class="check" style="flex:1"><input type="checkbox" id="pa"><span>Post without my name. Nobody sees that the idea is from you. You are not a member of it, but you can join it later like everyone else.</span></label><button class="btn" type="submit">Post</button></div></form>';
+}
+function composeIdea() {
+  const v = id => ($(id) ? $(id).value : '').trim().replace(/[.\s]+$/, '');
+  const r = v('pr').replace(/^you are\s+/i, ''), g = v('pg').replace(/^(and\s+)?you want to\s+/i, '');
+  const s = v('ps').replace(/^the transformer reads:?\s*/i, ''), p = v('pp').replace(/^it predicts:?\s*/i, ''), w = v('pw');
+  if (!r || !g || !s || !p || !w) return null;
+  return 'You are ' + r + ', and you want to ' + g + '.\nThe transformer reads: ' + s + '.\nIt predicts: ' + p + '.\nWhy order and context matter: ' + w + '.';
 }
 function caseCard(c) {
   const me = meIn(c), n = c.members.length;
@@ -251,16 +266,22 @@ document.addEventListener('submit', async e => {
   }
   if (f === 'nameForm') await call('set_name', { p_name: $('nm').value });
   if (f === 'postForm') {
-    const t = $('pt').value, i = $('pi').value, anon = $('pa').checked;
-    if (!t.trim() || !i.trim()) { toast('Write a title and a short idea.'); return; }
+    const t = $('pt').value, i = composeIdea(), anon = $('pa').checked;
+    if (!t.trim() || !i) { toast('Fill in the title and all fields of the template.'); return; }
     await call('post_case', { p_title: t, p_idea: i, p_anon: anon });
   }
+});
+document.addEventListener('input', e => {
+  if (!e.target.closest('#postForm') || !$('preview')) return;
+  const c = $('c_' + e.target.id); if (c) c.textContent = e.target.value.length + '/' + e.target.maxLength;
+  const t = composeIdea();
+  $('preview').textContent = t ? t : 'Preview: fill in all fields.';
 });
 const { data: { session } } = await sb.auth.getSession();
 if (session) await refresh(); else render();
 setInterval(() => {
-  const a = document.activeElement, pt = $('pt'), pi = $('pi');
-  if (stage !== 'board' || busy || (a && /INPUT|TEXTAREA/.test(a.tagName)) || (pt && pt.value) || (pi && pi.value)) return;
+  const a = document.activeElement, pf = $('postForm');
+  if (stage !== 'board' || busy || (a && /INPUT|TEXTAREA/.test(a.tagName)) || (pf && [...pf.querySelectorAll('input[type=text]')].some(i => i.value))) return;
   refresh();
 }, 20000);
 </script>
