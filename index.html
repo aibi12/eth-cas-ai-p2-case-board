@@ -105,7 +105,8 @@ function vEmail() {
   return '<div class="panel login"><h1>Find your project team</h1><p class="sub">Post your case idea, or join the case of another person. Teams form around cases that people are interested in.</p>'
     + '<form class="form" id="emailForm"><label for="em">Your ETH email</label><input id="em" type="email" autocomplete="email" placeholder="name@student.ethz.ch" value="' + esc(email) + '">'
     + '<button class="btn" type="submit">Send me a PIN</button></form>'
-    + '<p class="hint" style="margin-top:14px">You get a PIN by email. Only ETH addresses can sign in. This is a class project by a classmate, not an official ETH or practai tool.</p></div>';
+    + '<p class="hint" style="margin-top:14px">You get a PIN by email. Only ETH addresses can sign in. This is a class project by a classmate, not an official ETH or practai tool.</p></div>'
+    + '<div class="panel login" style="margin-top:0"><h2>Why this board?</h2><p class="sub">We had little time to get to know each other, and LinkedIn profiles do not tell much. So here, teams form around a case that people are interested in. Your P2 case is the way to find your team. The team then does P1 and P2 together.</p></div>';
 }
 function vCode() {
   return '<div class="panel login"><h1>Check your email</h1><p class="sub">We sent a PIN to <b>' + esc(email) + '</b>. Type it here. Also look in your spam folder.</p>'
@@ -205,7 +206,7 @@ function caseCard(c) {
     + (info ? '<div class="hint">' + info + '</div>' : '') + (acts ? '<div class="actions">' + acts + '</div>' : '') + '</div>';
 }
 function rules() {
-  return '<details class="panel"><summary>All rules and privacy</summary><ol class="list">'
+  return '<details class="panel"><summary>Why this board, rules and privacy</summary><p class="sub">We had little time to get to know each other, and LinkedIn profiles do not tell much. So here, teams form around a case that people are interested in. Your P2 case is the way to find your team. The team then does P1 and P2 together.</p><ol class="list">'
     + '<li>Each person posts 1 to 3 cases and is the first member of each own case.</li>'
     + '<li>You can post a case without your name. Then nobody sees that it is yours, and you are not a member until you join it.</li>'
     + '<li>Other people join. A case has 4 members at most. You can leave an open case.</li>'
