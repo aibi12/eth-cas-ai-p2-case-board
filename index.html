@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P2 Case Board</title>
+<style>
+:root{--fg:#111;--primary:#215CAF;--accent:#E9EFF7;--border:#e2e2e2;--muted:#f7f8fa;--muted-fg:#666;--danger:#b7352d;--ok:#2e7d32;--warn:#9a5b00;
+--sans:"Inter","Inter Fallback",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--mono:"GeistMono",ui-monospace,SFMono-Regular,"Roboto Mono",Menlo,Monaco,monospace}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:var(--sans);font-size:14px;color:var(--fg);background:#fff}
+button{font:inherit;cursor:pointer}button:disabled{opacity:.5;cursor:wait}
+.topbar{min-height:48px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 16px;flex-wrap:wrap;position:sticky;top:0;background:#fff;z-index:5}
+.brand{font-weight:600;font-size:15px}.spacer{flex:1}
+.badge{font-family:var(--mono);font-size:10px;border:1px solid var(--border);border-radius:999px;padding:2px 8px;color:var(--muted-fg)}
+.who{display:flex;align-items:center;gap:8px;font-size:13px}
+.link{border:0;background:none;color:var(--muted-fg);padding:4px;text-decoration:underline}
+.avatar{width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0}
+main{max-width:1120px;margin:0 auto;padding:16px 16px 40px;display:flex;flex-direction:column;gap:12px}
+input,textarea{font:inherit;font-size:14px;border:1px solid var(--border);border-radius:4px;padding:7px 10px;background:#fff;color:var(--fg);width:100%}
+textarea{resize:vertical}
+.panel{border:1px solid var(--border);border-radius:16px;padding:16px;background:#fff}
+h1{font-size:20px;font-weight:600;margin:0}h2{font-size:16px;font-weight:600;margin:0}
+.sech{font-size:12px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--muted-fg);margin:10px 0 0}
+.sub{color:var(--muted-fg);margin:6px 0 0;line-height:1.45}
+.btn{border:0;border-radius:12px;padding:8px 16px;background:var(--primary);color:#fff;font-weight:500}
+.btn.ghost{background:#fff;color:var(--primary);border:1px solid var(--border)}
+.btn.no{background:#fff;color:var(--danger);border:1px solid var(--border)}
+.btn.small{padding:6px 14px;font-size:13px}
+.pill{font-family:var(--mono);font-size:10px;border-radius:999px;padding:3px 8px;white-space:nowrap}
+.pill.open{background:var(--accent);color:var(--primary)}.pill.wait{background:#fff4e0;color:var(--warn)}.pill.team{background:#e7f4e8;color:var(--ok)}
+.steps3{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.step{flex:1;min-width:200px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;color:var(--muted-fg);line-height:1.4}
+.step b{display:block;color:var(--fg);margin-bottom:2px}.step .n{font-family:var(--mono);font-size:10px}
+.step.on{border-color:var(--primary);background:var(--accent);color:#333}.step.done{opacity:.55}
+.ask{border:2px solid var(--primary);background:var(--accent)}.good{border:2px solid #8cc792;background:#f3faf3}
+.q{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border-radius:12px;padding:12px;margin-top:10px}
+.updates{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#333}.updates .new{font-weight:600}
+.time{font-family:var(--mono);font-size:10px;color:var(--muted-fg);margin-right:6px}
+.postrow{display:flex;flex-direction:column;gap:8px}
+.line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.line input[type=text]{flex:1;min-width:220px}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#333}.check input{width:auto;margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.case{display:flex;flex-direction:column;gap:10px}.case.mine{border-color:var(--primary)}.case.dim{opacity:.6}
+.case .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.idea{color:#333;line-height:1.45;margin:0;white-space:pre-wrap}.by{font-size:12px;color:var(--muted-fg)}
+.members{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{border:1px solid var(--border);border-radius:999px;padding:2px 8px 2px 3px;display:inline-flex;align-items:center;gap:5px;font-size:12px}
+.chip .avatar{width:18px;height:18px;font-size:9px}.chip.me{border-color:var(--primary)}.chip.yes{border-color:#8cc792;background:#f3faf3}
+.ans{font-family:var(--mono);font-size:10px;color:var(--muted-fg)}.chip.yes .ans{color:var(--ok)}
+.slot{border:1px dashed var(--border);border-radius:999px;padding:2px 10px;font-size:12px;color:#aaa}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:auto}
+.hint{font-size:12px;color:var(--muted-fg);line-height:1.4}
+.note{font-size:12px;color:#444;background:var(--muted);border-radius:8px;padding:6px 10px}
+ol.list{margin:8px 0 0;padding-left:20px;line-height:1.7}
+details.panel summary{cursor:pointer;font-weight:600}
+.login{max-width:460px;margin:32px auto;width:100%}
+.form{display:flex;flex-direction:column;gap:10px;margin-top:14px}.form label{font-size:13px;font-weight:500}
+.pin{font-family:var(--mono);font-size:22px;letter-spacing:6px;text-align:center}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--danger);color:#fff;border-radius:12px;padding:10px 16px;font-size:13px;display:none;max-width:90vw;z-index:11}
+</style>
+</head>
+<body>
+<div class="topbar"><span class="brand">P2 Case Board</span><span class="badge">BETA · MADE BY A CLASSMATE</span><span class="spacer"></span><span class="who" id="who"></span></div>
+<main id="main"><div class="panel login"><p class="sub">Loading ...</p></div></main>
+<div id="toast"></div>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const SUPABASE_URL = 'https://lmvmhkojgzunckykjkwd.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_5n6dhC3RH23w3lzyhFJ8ZA_X4FP-SnG';
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+const ETH = /^[^@\s]+@([a-z0-9-]+\.)*ethz\.ch$/i;
+let B = null, stage = 'email', email = '', busy = false;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = t => new Date(t).toLocaleString('en-GB', {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+const hoursLeft = c => Math.max(0, Math.ceil((new Date(c.deadline) - Date.now()) / 3600e3));
+const initials = n => String(n).split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase();
+const av = n => '<span class="avatar">' + esc(initials(n)) + '</span>';
+const btn = (act, id, label, cls) => '<button class="btn small ' + (cls || '') + '" data-act="' + act + '" data-id="' + esc(id) + '">' + label + '</button>';
+const meIn = c => c.members.find(m => m.me);
+function toast(t) { const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => el.style.display = 'none', 4500); }
+
+/* ---------- data ---------- */
+async function refresh() {
+  const { data, error } = await sb.rpc('board');
+  if (error) { B = null; const s = (await sb.auth.getSession()).data.session; stage = s ? 'email' : 'email'; if (s) toast(error.message); render(); return; }
+  B = data; stage = B.me ? 'board' : 'name'; render();
+}
+async function call(fn, args) {
+  if (busy) return; busy = true; document.querySelectorAll('button').forEach(b => b.disabled = true);
+  const { error } = await sb.rpc(fn, args || {});
+  busy = false;
+  if (error) toast(error.message);
+  await refresh();
+}
+
+/* ---------- views ---------- */
+function render() {
+  $('who').innerHTML = B && B.me ? av(B.me.name) + '<span>' + esc(B.me.name) + '</span><button class="link" data-act="signout">Sign out</button>' : '';
+  $('main').innerHTML = stage === 'email' ? vEmail() : stage === 'code' ? vCode() : stage === 'name' ? vName() : board();
+}
+function vEmail() {
+  return '<div class="panel login"><h1>Find your P2 team</h1><p class="sub">Post your case idea, or join the case of another person. Teams form around cases that people are interested in.</p>'
+    + '<form class="form" id="emailForm"><label for="em">Your ETH email</label><input id="em" type="email" autocomplete="email" placeholder="name@student.ethz.ch" value="' + esc(email) + '">'
+    + '<button class="btn" type="submit">Send me a PIN</button></form>'
+    + '<p class="hint" style="margin-top:14px">You get a PIN by email. Only ETH addresses can sign in. This is a class project by a classmate, not an official ETH or practai tool.</p></div>';
+}
+function vCode() {
+  return '<div class="panel login"><h1>Check your email</h1><p class="sub">We sent a PIN to <b>' + esc(email) + '</b>. Type it here. Also look in your spam folder.</p>'
+    + '<form class="form" id="codeForm"><input id="pin" class="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="PIN">'
+    + '<button class="btn" type="submit">Sign in</button></form>'
+    + '<p class="hint" style="margin-top:14px"><button class="link" data-act="restart">Use another email</button></p></div>';
+}
+function vName() {
+  return '<div class="panel login"><h1>What is your name?</h1><p class="sub">Other people see your name on the cases that you join. They never see your email.</p>'
+    + '<form class="form" id="nameForm"><input id="nm" autocomplete="name" maxlength="60" placeholder="First name and last name"><button class="btn" type="submit">Continue</button></form></div>';
+}
+function board() {
+  const all = B.cases;
+  const isMine = c => !!meIn(c) || c.mine;
+  const rank = {confirming: 0, open: 1, team: 2};
+  const order = l => l.slice().sort((a, b) => rank[a.status] - rank[b.status] || new Date(a.created_at) - new Date(b.created_at));
+  const mine = order(all.filter(isMine)), rest = order(all.filter(c => !isMine(c)));
+  return hero() + updates() + postBox()
+    + (mine.length ? '<div class="sech">Your cases</div><div class="grid">' + mine.map(caseCard).join('') + '</div>' : '')
+    + '<div class="sech">' + (mine.length ? 'Other cases' : 'All cases') + '</div><div class="grid">' + (rest.length ? rest.map(caseCard).join('') : '<span class="hint">No other cases yet. Be the first one!</span>') + '</div>'
+    + rules();
+}
+function hero() {
+  const team = B.cases.find(c => c.status === 'team' && meIn(c));
+  const pend = B.cases.filter(c => c.status === 'confirming' && meIn(c) && !meIn(c).yes);
+  const asks = team ? [] : B.cases.filter(c => c.status === 'open' && meIn(c) && !meIn(c).vote && c.members.some(m => m.vote));
+  if (pend.length || asks.length) {
+    const others = c => c.members.filter(m => !m.me).map(m => m.name).join(', ');
+    return '<div class="panel ask"><span class="pill wait">YOUR ANSWER IS NEEDED</span><h1 style="margin-top:8px">Do you want to do P2 with this group?</h1>'
+      + pend.map(c => '<div class="q"><div><b>' + esc(c.title) + '</b><div class="hint">With ' + esc(others(c)) + '. Answer within ' + hoursLeft(c) + ' hours.</div></div><div class="actions">' + btn('yes', c.id, 'Yes, I am in') + btn('no', c.id, 'No', 'no') + '</div></div>').join('')
+      + asks.map(c => { const v = c.members.filter(m => m.vote).map(m => m.name); return '<div class="q"><div><b>' + esc(c.title) + '</b><div class="hint">' + esc(v.join(', ')) + (v.length > 1 ? ' want' : ' wants') + ' to close the case as a team of ' + c.members.length + '. The team starts when every member agrees.</div></div><div class="actions">' + btn('close', c.id, 'Yes, close as a team of ' + c.members.length) + '</div></div>'; }).join('')
+      + (pend.length > 1 ? '<p class="hint" style="margin-top:8px">You can say yes to one group only. A yes is a no to the others.</p>' : '') + '</div>';
+  }
+  if (team) {
+    return '<div class="panel good"><span class="pill team">YOUR TEAM IS READY</span><h1 style="margin-top:8px">' + esc(team.title) + '</h1>'
+      + '<div class="members" style="margin-top:10px">' + team.members.map(m => '<span class="chip">' + av(m.name) + esc(m.name) + '</span>').join('') + '</div>'
+      + '<p class="sub"><b style="color:#111">Next: register your team in practai</b> (one member creates the group project and adds the others).</p>'
+      + '<p class="sub">A plan that works for busy people:</p><ol class="list"><li>Kick-off meeting: agree on the story, the decision and the features.</li><li>Each member builds an own version of the case.</li><li>Meeting in early January: each member shows the version and what they learned.</li><li>Merge the best parts into one version, then review it together.</li><li>Hand in by Sun 24 Jan 2027.</li></ol></div>';
+  }
+  const waiting = B.cases.find(c => c.status === 'confirming' && meIn(c) && meIn(c).yes);
+  if (waiting) {
+    const open = waiting.members.filter(m => !m.yes).map(m => m.name).join(', ');
+    return '<div class="panel ask"><span class="pill wait">WAITING FOR OTHERS</span><h1 style="margin-top:8px">You said yes to "' + esc(waiting.title) + '"</h1><p class="sub">The board waits for: ' + esc(open) + '. The question ends in ' + hoursLeft(waiting) + ' hours.</p></div>';
+  }
+  const voted = B.cases.find(c => c.status === 'open' && meIn(c) && meIn(c).vote);
+  if (voted) {
+    const miss = voted.members.filter(m => !m.vote).map(m => m.name).join(', ');
+    return '<div class="panel ask"><span class="pill wait">WAITING FOR OTHERS</span><h1 style="margin-top:8px">You want to close "' + esc(voted.title) + '"</h1><p class="sub">The team starts when every member agrees. Waiting for: ' + esc(miss) + '.</p></div>';
+  }
+  const step = B.cases.some(c => c.status === 'open' && meIn(c) && c.members.length >= 2) ? 2 : 1;
+  const st = (n, t, d) => '<div class="step ' + (n === step ? 'on' : (n < step ? 'done' : '')) + '"><span class="n">STEP ' + n + '</span><b>' + t + '</b>' + d + '</div>';
+  return '<div class="panel"><h1>Find your P2 team in 3 steps</h1><div class="steps3">'
+    + st(1, 'Post a case or join one', 'Post up to 3 own ideas, or click Join on a case below.')
+    + st(2, 'Close the case', 'At 4 people, it closes itself. With 2 or 3, every member clicks "Close as a team".')
+    + st(3, 'Everyone says yes', 'When all members agree, your team is ready.') + '</div></div>';
+}
+function updates() {
+  if (!B.messages.length) return '';
+  return '<div class="panel updates"><b style="margin-bottom:4px">Updates for you</b>' + B.messages.slice(0, 3).map(m => '<div class="' + (m.read ? '' : 'new') + '"><span class="time">' + esc(fmt(m.at)) + '</span>' + esc(m.text) + '</div>').join('') + '</div>';
+}
+function postBox() {
+  if (B.in_team || B.posted >= 3) return '';
+  return '<form class="panel postrow" id="postForm"><div class="line"><h2>Post a case</h2><span class="hint">' + B.posted + ' of 3 posted.</span></div>'
+    + '<div class="line"><input type="text" id="pt" maxlength="80" placeholder="Title, for example: Which illness comes next?"><button class="btn" type="submit">Post</button></div>'
+    + '<textarea id="pi" rows="2" maxlength="400" placeholder="Idea: which sequence does the transformer read, and what does it predict?"></textarea>'
+    + '<label class="check"><input type="checkbox" id="pa"><span>Post without my name. Nobody sees that the idea is from you. You are not a member of it, but you can join it later like everyone else.</span></label></form>';
+}
+function caseCard(c) {
+  const me = meIn(c), n = c.members.length;
+  let chips = c.members.map(m => {
+    const yes = (c.status === 'confirming' && m.yes) || (c.status === 'open' && m.vote);
+    const ans = c.status === 'confirming' ? '<span class="ans">' + (m.yes ? 'yes' : '?') + '</span>' : (c.status === 'open' && m.vote ? '<span class="ans">close</span>' : '');
+    return '<span class="chip' + (m.me ? ' me' : '') + (yes ? ' yes' : '') + '">' + av(m.name) + esc(m.me ? 'You' : m.name) + ans + '</span>';
+  }).join('');
+  if (c.status === 'open') for (let i = n; i < 4; i++) chips += '<span class="slot">free</span>';
+  let pill, acts = '', info = '';
+  if (c.status === 'open') {
+    pill = '<span class="pill open">OPEN · ' + n + '/4</span>';
+    if (!me && !B.in_team) acts += btn('join', c.id, 'Join');
+    if (me && n >= 2 && !me.vote) acts += btn('close', c.id, (c.members.some(m => m.vote) ? 'Agree: close as a team of ' : 'Close as a team of ') + n);
+    if (me && me.vote) acts += '<button class="link" data-act="undo" data-id="' + c.id + '">Take back my close vote</button>';
+    if (me) acts += btn('leave', c.id, 'Leave', 'ghost');
+    if (c.mine && c.members.every(m => m.me)) acts += '<button class="link" data-act="delete" data-id="' + c.id + '">Delete</button>';
+    if (me && n < 2) info = 'You are alone in this case. Wait for others to join.';
+    const votes = c.members.filter(m => m.vote).length;
+    if (votes) info = 'Close votes: ' + votes + ' of ' + n + '. The team starts when every member votes.';
+  } else if (c.status === 'confirming') {
+    const yes = c.members.filter(m => m.yes).length;
+    pill = '<span class="pill wait">ASKING · ' + yes + '/' + n + ' YES</span>';
+    if (me && !me.yes) acts = btn('yes', c.id, 'Yes, I am in') + btn('no', c.id, 'No', 'no');
+    info = 'The question ends in ' + hoursLeft(c) + ' hours.';
+  } else pill = '<span class="pill team">TEAM</span>';
+  const by = c.author === null ? 'Idea posted without a name' : 'Idea by ' + (c.mine ? 'you' : esc(c.author)) + (c.mine && c.anonymous ? ' (others do not see your name)' : '');
+  return '<div class="panel case' + (me ? ' mine' : '') + (c.status === 'team' && !me ? ' dim' : '') + '"><div class="top"><h2>' + esc(c.title) + '</h2>' + pill + '</div><p class="idea">' + esc(c.idea) + '</p>'
+    + '<div class="by">' + by + '</div><div class="members">' + chips + '</div>'
+    + (c.note ? '<div class="note"><span class="time">' + esc(fmt(c.note_at)) + '</span>' + esc(c.note) + '</div>' : '')
+    + (info ? '<div class="hint">' + info + '</div>' : '') + (acts ? '<div class="actions">' + acts + '</div>' : '') + '</div>';
+}
+function rules() {
+  return '<details class="panel"><summary>All rules and privacy</summary><ol class="list">'
+    + '<li>Each person posts 1 to 3 cases and is the first member of each own case.</li>'
+    + '<li>You can post a case without your name. Then nobody sees that it is yours, and you are not a member until you join it.</li>'
+    + '<li>Other people join. A case has 4 members at most. You can leave an open case.</li>'
+    + '<li>At 4 members, the case is full. The board then asks each member. Each member has 48 hours to answer.</li>'
+    + '<li>A team of 2 or 3 is also possible. Then every member must click "Close as a team".</li>'
+    + '<li>A no, or no answer in 48 hours, removes that member. The case opens again.</li>'
+    + '<li>When all members agree, the team is ready. The members leave their other cases. These cases stay open for other people.</li>'
+    + '<li>A person in a team cannot post or join other cases. You can say yes to one group only.</li>'
+    + '<li>After that, register your team in practai. The board cannot do that for you.</li></ol>'
+    + '<p class="hint">Privacy: the board keeps your name, your ETH email and your cases in a Supabase database in London (UK). Other people see your name, never your email. This is a class project by a classmate, not an official ETH or practai tool.</p></details>';
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b || busy) return;
+  const a = b.dataset.act, id = Number(b.dataset.id);
+  if (a === 'signout') { await sb.auth.signOut(); B = null; stage = 'email'; render(); return; }
+  if (a === 'restart') { stage = 'email'; render(); return; }
+  const map = { join: ['join_case', {p_case: id}], leave: ['leave_case', {p_case: id}], close: ['close_vote', {p_case: id}], undo: ['undo_vote', {p_case: id}],
+    delete: ['delete_case', {p_case: id}], yes: ['answer_case', {p_case: id, p_yes: true}], no: ['answer_case', {p_case: id, p_yes: false}] };
+  if (map[a]) await call(map[a][0], map[a][1]);
+});
+document.addEventListener('submit', async e => {
+  e.preventDefault(); if (busy) return;
+  const f = e.target.id;
+  if (f === 'emailForm') {
+    email = $('em').value.trim().toLowerCase();
+    if (!ETH.test(email)) { toast('Use your ETH email address (it ends with ethz.ch).'); return; }
+    busy = true; e.target.querySelector('button').disabled = true;
+    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+    busy = false;
+    if (error) { toast(error.message); render(); return; }
+    stage = 'code'; render(); $('pin').focus();
+  }
+  if (f === 'codeForm') {
+    const token = $('pin').value.replace(/\s/g, '');
+    busy = true; e.target.querySelector('button').disabled = true;
+    const { error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
+    busy = false;
+    if (error) { toast('This PIN does not work. Check it, or ask for a new PIN.'); render(); return; }
+    await refresh();
+  }
+  if (f === 'nameForm') await call('set_name', { p_name: $('nm').value });
+  if (f === 'postForm') {
+    const t = $('pt').value, i = $('pi').value, anon = $('pa').checked;
+    if (!t.trim() || !i.trim()) { toast('Write a title and a short idea.'); return; }
+    await call('post_case', { p_title: t, p_idea: i, p_anon: anon });
+  }
+});
+const { data: { session } } = await sb.auth.getSession();
+if (session) await refresh(); else render();
+setInterval(() => {
+  const a = document.activeElement, pt = $('pt'), pi = $('pi');
+  if (stage !== 'board' || busy || (a && /INPUT|TEXTAREA/.test(a.tagName)) || (pt && pt.value) || (pi && pi.value)) return;
+  refresh();
+}, 20000);
+</script>
+</body>
+</html>
